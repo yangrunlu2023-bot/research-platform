@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>成果推广匹配 - 成果智能管理</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary-color: #165DFF;
+            --primary-hover: #4080FF;
+            --primary-light: rgba(22, 93, 255, 0.1);
+            --success-color: #00B42A;
+            --success-light: rgba(0, 180, 42, 0.1);
+            --warning-color: #FF7D00;
+            --warning-light: rgba(255, 125, 0, 0.1);
+            --error-color: #F53F3F;
+            --error-light: rgba(245, 63, 63, 0.1);
+            --info-color: #86909C;
+            --info-light: rgba(134, 144, 156, 0.1);
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --text-tertiary: #9ca3af;
+            --bg-page: #f5f7fa;
+            --bg-card: #ffffff;
+            --border-color: #e5e7eb;
+            --sidebar-bg: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+        }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: var(--bg-page); min-height: 100vh; }
+        .layout-container { display: flex; min-height: 100vh; }
+        .sidebar { width: 220px; background: var(--sidebar-bg); color: #fff; position: fixed; height: 100vh; overflow-y: auto; z-index: 100; }
+        .sidebar-header { padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-header h1 { font-size: 16px; font-weight: 600; color: #fff; }
+        .sidebar-menu { padding: 10px 0; }
+        .sidebar-menu-item { padding: 12px 20px; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: all 0.2s; }
+        .sidebar-menu-item:hover { background: rgba(255,255,255,0.08); }
+        .sidebar-menu-item.active { background: rgba(22, 93, 255, 0.2); color: #4080FF; }
+        .sidebar-menu-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+        .sidebar-menu-item span { font-size: 14px; }
+        .sidebar-divider { height: 1px; background: rgba(255,255,255,0.1); margin: 10px 0; }
+        .sidebar-title { padding: 8px 20px; font-size: 12px; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.5px; }
+        .content-wrapper { flex: 1; margin-left: 220px; display: flex; flex-direction: column; }
+        .header { height: 64px; background: #fff; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        .header-left { display: flex; align-items: center; gap: 16px; }
+        .header-title { font-size: 18px; font-weight: 600; color: var(--text-primary); }
+        .header-right { display: flex; align-items: center; gap: 16px; }
+        .search-box { width: 280px; position: relative; }
+        .search-box input { width: 100%; padding: 8px 12px 8px 32px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 14px; transition: all 0.2s; }
+        .search-box input:focus { border-color: var(--primary-color); outline: none; box-shadow: 0 0 0 2px rgba(22, 93, 255, 0.1); }
+        .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-tertiary); width: 14px; height: 14px; }
+        .user-info { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 6px 12px; border-radius: 6px; transition: background 0.2s; }
+        .user-info:hover { background: var(--bg-page); }
+        .user-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; font-weight: 600; }
+        .content-area { flex: 1; padding: 24px; overflow-y: auto; background: var(--bg-page); }
+        .card { background: var(--bg-card); border-radius: 8px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); margin-bottom: 24px; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+        .card-title { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+        .btn { padding: 8px 16px; border-radius: 6px; font-size: 14px; cursor: pointer; border: none; transition: all 0.2s; }
+        .btn-primary { background: var(--primary-color); color: #fff; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-default { background: #fff; color: var(--text-secondary); border: 1px solid var(--border-color); }
+        .btn-default:hover { background: var(--bg-page); }
+        .btn-success { background: var(--success-color); color: #fff; }
+        .btn-success:hover { background: #009a24; }
+        .btn-warning { background: var(--warning-color); color: #fff; }
+        .btn-warning:hover { background: #e67000; }
+        .tag { display: inline-block; padding: 4px 12px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+        .tag-primary { background: var(--primary-light); color: var(--primary-color); }
+        .tag-success { background: var(--success-light); color: var(--success-color); }
+        .tag-warning { background: var(--warning-light); color: var(--warning-color); }
+        .tag-danger { background: var(--error-light); color: var(--error-color); }
+        .tag-info { background: var(--info-light); color: var(--info-color); }
+        .table { width: 100%; border-collapse: collapse; }
+        .table th, .table td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border-color); font-size: 14px; }
+        .table th { background: #fafafa; font-weight: 600; color: var(--text-secondary); white-space: nowrap; }
+        .table tbody tr:hover { background: #fafafa; }
+        .pagination { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 20px; }
+        .pagination button { padding: 6px 12px; border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer; background: #fff; font-size: 14px; }
+        .pagination button:hover:not(:disabled) { background: var(--bg-page); }
+        .pagination button.active { background: var(--primary-color); color: #fff; border-color: var(--primary-color); }
+        .pagination button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .message-container { position: fixed; top: 80px; right: 20px; z-index: 2000; display: flex; flex-direction: column; gap: 8px; }
+        .message-item { padding: 12px 16px; border-radius: 6px; font-size: 14px; min-width: 280px; animation: slideIn 0.3s ease; }
+        .message-item.info { background: var(--primary-light); color: var(--primary-color); border: 1px solid rgba(22, 93, 255, 0.2); }
+        .message-item.success { background: var(--success-light); color: var(--success-color); border: 1px solid rgba(0, 180, 42, 0.2); }
+        .message-item.warning { background: var(--warning-light); color: var(--warning-color); border: 1px solid rgba(255, 125, 0, 0.2); }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(100%); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+        .select-wrapper { position: relative; }
+        .select-trigger { padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 6px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .select-options { position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid var(--border-color); border-radius: 6px; margin-top: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); display: none; z-index: 100; }
+        .select-options.show { display: block; }
+        .select-option { padding: 10px 12px; cursor: pointer; transition: background 0.2s; }
+        .select-option:hover { background: var(--bg-page); }
+        .filter-bar { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin-bottom: 20px; }
+        .filter-item { display: flex; align-items: center; gap: 8px; }
+        .filter-item label { font-size: 14px; color: var(--text-secondary); }
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000; }
+        .modal-overlay.show { display: flex; }
+        .modal { background: #fff; border-radius: 8px; width: 90%; max-width: 1200px; max-height: 90vh; overflow-y: auto; }
+        .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .modal-title { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+        .modal-close { cursor: pointer; padding: 4px; }
+        .modal-body { padding: 20px; }
+        .modal-footer { padding: 16px 20px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 12px; }
+        .match-card { background: var(--bg-page); border-radius: 8px; padding: 16px; margin-bottom: 12px; border-left: 4px solid var(--primary-color); }
+        .match-card.high { border-left-color: var(--success-color); }
+        .match-card.medium { border-left-color: var(--warning-color); }
+        .match-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .match-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+        .match-score { font-size: 18px; font-weight: 700; }
+        .match-score.high { color: var(--success-color); }
+        .match-score.medium { color: var(--warning-color); }
+        .match-info { font-size: 13px; color: var(--text-secondary); }
+        .scheme-card { background: var(--bg-page); border-radius: 8px; padding: 20px; }
+        .scheme-card h4 { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 12px; }
+        .scheme-content { font-size: 14px; line-height: 1.8; color: var(--text-secondary); }
+        .knowledge-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; background: rgba(139, 92, 246, 0.1); color: #8b5cf6; border-radius: 4px; font-size: 12px; margin-right: 8px; cursor: pointer; }
+        .knowledge-tag:hover { background: rgba(139, 92, 246, 0.2); }
+        @media (max-width: 768px) {
+            .sidebar { width: 60px; }
+            .content-wrapper { margin-left: 60px; }
+            .sidebar-menu-item span { display: none; }
+            .sidebar-header h1 { display: none; }
+            .sidebar-title { display: none; }
+            .search-box { width: 200px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout-container">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h1>科研智能服务</h1>
+            </div>
+            <div class="sidebar-menu">
+                <div class="sidebar-title">成果智能管理</div>
+                <div class="sidebar-menu-item" onclick="navigateTo('achievement-dashboard.html')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    <span>首页工作台</span>
+                </div>
+                <div class="sidebar-menu-item" onclick="navigateTo('audit-review.html')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M15 3h6v6"></path>
+                        <path d="M9 21H3v-6"></path>
+                        <path d="M21 3l-7 7"></path>
+                        <path d="M3 21l7-7"></path>
+                    </svg>
+                    <span>验收材料审核</span>
+                </div>
+                <div class="sidebar-menu-item" onclick="navigateTo('value-assessment.html')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                    <span>成果价值评估</span>
+                </div>
+                <div class="sidebar-menu-item" onclick="navigateTo('archive-trace.html')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                    <span>全流程档案追溯</span>
+                </div>
+                <div class="sidebar-menu-item" onclick="navigateTo('multi-dimension.html')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+                        <line x1="12" y1="22" x2="12" y2="15.5"></line>
+                        <polyline points="22 8.5 12 15.5 2 8.5"></polyline>
+                        <polyline points="2 15.5 12 8.5 22 15.5"></polyline>
+                        <line x1="12" y1="2" x2="12" y2="8.5"></line>
+                    </svg>
+                    <span>多维度评估分析</span>
+                </div>
+                <div class="sidebar-menu-item active" onclick="navigateTo('promotion-match.html')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+                    </svg>
+                    <span>成果推广匹配</span>
+                </div>
+                <div class="sidebar-menu-item" onclick="navigateTo('bottleneck-advisor.html')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    <span>堵点识别与保障</span>
+                </div>
+                <div class="sidebar-divider"></div>
+                <div class="sidebar-title">项目智能管理</div>
+                <div class="sidebar-menu-item" onclick="navigateTo('../dashboard.html')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    <span>项目工作台</span>
+                </div>
+                <div class="sidebar-menu-item" onclick="navigateTo('../task-book.html')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg>
+                    <span>项目任务书</span>
+                </div>
+                <div class="sidebar-menu-item" onclick="navigateTo('../opening-review.html')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M15 3h6v6"></path>
+                        <path d="M9 21H3v-6"></path>
+                    </svg>
+                    <span>开题报告评审</span>
+                </div>
+                <div class="sidebar-menu-item" onclick="navigateTo('../risk-analysis.html')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        <circle cx="12" cy="11" r="3"></circle>
+                    </svg>
+                    <span>项目风险分析</span>
+                </div>
+                <div class="sidebar-menu-item" onclick="navigateTo('../fund-management.html')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                    <span>项目经费管理</span>
+                </div>
+                <div class="sidebar-menu-item" onclick="navigateTo('../acceptance-review.html')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    <span>项目验收管理</span>
+                </div>
+            </div>
+        </div>
+        <div class="content-wrapper">
+            <div class="header">
+                <div class="header-left">
+                    <h2 class="header-title">成果推广匹配</h2>
+                </div>
+                <div class="header-right">
+                    <div class="search-box">
+                        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" placeholder="搜索成果名称、需求..." onkeypress="handleSearch(event)">
+                    </div>
+                    <div class="user-info">
+                        <div class="user-avatar">管</div>
+                        <span style="font-size: 14px; color: var(--text-secondary);">管理员</span>
+                    </div>
+                </div>
+            </div>
+            <div class="content-area">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">成果匹配列表</span>
+                        <button class="btn btn-primary" onclick="startMatch()">智能匹配</button>
+                    </div>
+                    <div class="filter-bar">
+                        <div class="filter-item">
+                            <label>匹配状态：</label>
+                            <div class="select-wrapper" style="width: 150px;">
+                                <div class="select-trigger" onclick="toggleSelect('statusSelect')">
+                                    <span id="statusText">全部状态</span>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                    </svg>
+                                </div>
+                                <div class="select-options" id="statusSelect">
+                                    <div class="select-option" onclick="selectOption('statusText', 'statusSelect', '全部状态')">全部状态</div>
+                                    <div class="select-option" onclick="selectOption('statusText', 'statusSelect', '已匹配')">已匹配</div>
+                                    <div class="select-option" onclick="selectOption('statusText', 'statusSelect', '匹配中')">匹配中</div>
+                                    <div class="select-option" onclick="selectOption('statusText', 'statusSelect', '待匹配')">待匹配</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="filter-item">
+                            <label>匹配度：</label>
+                            <div class="select-wrapper" style="width: 150px;">
+                                <div class="select-trigger" onclick="toggleSelect('matchSelect')">
+                                    <span id="matchText">全部匹配度</span>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                    </svg>
+                                </div>
+                                <div class="select-options" id="matchSelect">
+                                    <div class="select-option" onclick="selectOption('matchText', 'matchSelect', '全部匹配度')">全部匹配度</div>
+                                    <div class="select-option" onclick="selectOption('matchText', 'matchSelect', '高匹配')">高匹配 (≥85%)</div>
+                                    <div class="select-option" onclick="selectOption('matchText', 'matchSelect', '中匹配')">中匹配 (60%-84%)</div>
+                                    <div class="select-option" onclick="selectOption('matchText', 'matchSelect', '低匹配')">低匹配 (<60%)</div>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn btn-default" onclick="resetFilters()">重置筛选</button>
+                    </div>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>成果编号</th>
+                                <th>成果名称</th>
+                                <th>所属项目</th>
+                                <th>匹配需求</th>
+                                <th>需求单位</th>
+                                <th>匹配度</th>
+                                <th>匹配状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>CG2024-001</td>
+                                <td><span style="color: var(--primary-color); cursor: pointer;" onclick="showMatchDetail('CG2024-001')">日光温室智能环境调控系统研发</span></td>
+                                <td>XM2024-001</td>
+                                <td>西北地区日光温室冬季保温节能技术</td>
+                                <td>新疆农业科学院</td>
+                                <td><span style="font-weight: 600; color: var(--success-color);">92%</span></td>
+                                <td><span class="tag tag-success">已匹配</span></td>
+                                <td>
+                                    <button class="btn btn-default" onclick="showMatchDetail('CG2024-001')">查看方案</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>CG2024-002</td>
+                                <td><span style="color: var(--primary-color); cursor: pointer;" onclick="showMatchDetail('CG2024-002')">基于物联网的精准灌溉技术研究</span></td>
+                                <td>XM2024-003</td>
+                                <td>节水灌溉技术应用推广</td>
+                                <td>宁夏水利科学研究院</td>
+                                <td><span style="font-weight: 600; color: var(--success-color);">88%</span></td>
+                                <td><span class="tag tag-success">已匹配</span></td>
+                                <td>
+                                    <button class="btn btn-default" onclick="showMatchDetail('CG2024-002')">查看方案</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>CG2024-003</td>
+                                <td><span style="color: var(--primary-color); cursor: pointer;" onclick="showMatchDetail('CG2024-003')">设施蔬菜病虫害绿色防控技术</span></td>
+                                <td>XM2024-007</td>
+                                <td>绿色防控技术示范推广</td>
+                                <td>山东寿光蔬菜产业集团</td>
+                                <td><span style="font-weight: 600; color: var(--warning-color);">75%</span></td>
+                                <td><span class="tag tag-success">已匹配</span></td>
+                                <td>
+                                    <button class="btn btn-default" onclick="showMatchDetail('CG2024-003')">查看方案</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>CG2024-004</td>
+                                <td><span style="color: var(--primary-color); cursor: pointer;" onclick="showMatchDetail('CG2024-004')">农业大数据分析平台建设</span></td>
+                                <td>XM2024-005</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td><span class="tag tag-info">待匹配</span></td>
+                                <td>
+                                    <button class="btn btn-primary" onclick="startMatchFor('CG2024-004')">开始匹配</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>CG2024-005</td>
+                                <td><span style="color: var(--primary-color); cursor: pointer;" onclick="showMatchDetail('CG2024-005')">智能育苗系统开发</span></td>
+                                <td>XM2024-008</td>
+                                <td>智能化育苗技术需求</td>
+                                <td>江苏绿港现代农业发展股份有限公司</td>
+                                <td><span style="font-weight: 600; color: var(--success-color);">85%</span></td>
+                                <td><span class="tag tag-success">已匹配</span></td>
+                                <td>
+                                    <button class="btn btn-default" onclick="showMatchDetail('CG2024-005')">查看方案</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="pagination">
+                        <button onclick="prevPage()" disabled>上一页</button>
+                        <button class="active" onclick="goToPage(1)">1</button>
+                        <button onclick="goToPage(2)">2</button>
+                        <button onclick="goToPage(3)">3</button>
+                        <button onclick="nextPage()">下一页</button>
+                        <span>共 32 条记录</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">知识库交互</span>
+                        <span style="font-size: 12px; color: var(--text-tertiary);">点击标签查看关联知识库详情</span>
+                    </div>
+                    <div style="padding: 16px; background: var(--bg-page); border-radius: 6px;">
+                        <div style="margin-bottom: 12px;">
+                            <span style="font-size: 13px; font-weight: 500; color: var(--text-secondary);">关联知识库：</span>
+                            <span class="knowledge-tag" onclick="showKnowledgeDetail('科研需求库')">科研需求库</span>
+                            <span class="knowledge-tag" onclick="showKnowledgeDetail('研究单位知识库')">研究单位知识库</span>
+                        </div>
+                        <div style="font-size: 13px; color: var(--text-secondary);">
+                            <p>成果推广匹配数据来源于以下知识库：</p>
+                            <ul style="margin-left: 20px; margin-top: 8px; list-style-type: disc;">
+                                <li>科研需求库-运用需求子库：提供农民/一线需求数据用于匹配分析</li>
+                                <li>研究单位知识库-研究单位专业特长库：提供需求单位信息用于对接</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="matchModal">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title">成果推广匹配详情</span>
+                <div class="modal-close" onclick="closeModal('matchModal')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <div>
+                        <h3 style="font-size: 18px; font-weight: 600; color: var(--text-primary);">日光温室智能环境调控系统研发</h3>
+                        <div style="margin-top: 8px; display: flex; gap: 12px;">
+                            <span style="font-size: 13px; color: var(--text-secondary);">成果编号：<span style="color: var(--text-primary);">CG2024-001</span></span>
+                            <span style="font-size: 13px; color: var(--text-secondary);">匹配状态：<span class="tag tag-success">已匹配</span></span>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="downloadScheme()">下载推广方案</button>
+                </div>
+                <div style="margin-bottom: 24px;">
+                    <h4 style="font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 12px;">匹配需求列表</h4>
+                    <div class="match-card high">
+                        <div class="match-header">
+                            <span class="match-title">西北地区日光温室冬季保温节能技术</span>
+                            <span class="match-score high">92%</span>
+                        </div>
+                        <div class="match-info">需求编号：XQ2024-015 | 需求单位：新疆农业科学院 | 需求类型：技术应用</div>
+                    </div>
+                    <div class="match-card high">
+                        <div class="match-header">
+                            <span class="match-title">智能化温室环境监控系统</span>
+                            <span class="match-score high">88%</span>
+                        </div>
+                        <div class="match-info">需求编号：XQ2024-023 | 需求单位：山东寿光蔬菜产业集团 | 需求类型：设备采购</div>
+                    </div>
+                    <div class="match-card medium">
+                        <div class="match-header">
+                            <span class="match-title">设施农业物联网解决方案</span>
+                            <span class="match-score medium">82%</span>
+                        </div>
+                        <div class="match-info">需求编号：XQ2024-031 | 需求单位：江苏绿港现代农业发展股份有限公司 | 需求类型：整体方案</div>
+                    </div>
+                </div>
+                <div style="margin-bottom: 24px;">
+                    <h4 style="font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 12px;">成果推广应用方案</h4>
+                    <div class="scheme-card">
+                        <h4>一、推广目标</h4>
+                        <div class="scheme-content">
+                            <p>基于科研需求库中的一线需求数据，针对西北地区日光温室冬季保温节能需求，制定本成果推广应用方案。目标是在3年内实现技术在新疆、甘肃、宁夏等地的规模化推广，覆盖5000亩以上设施农业园区。</p>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-bottom: 24px;">
+                    <div class="scheme-card">
+                        <h4>二、推广策略</h4>
+                        <div class="scheme-content">
+                            <ol style="margin-left: 20px; margin-top: 8px;">
+                                <li><strong>示范基地建设：</strong>在新疆乌鲁木齐建设100亩核心示范基地，展示系统运行效果，吸引周边农户参观学习。</li>
+                                <li><strong>技术培训：</strong>联合新疆农业科学院开展技术培训，培养当地技术骨干，确保技术落地。</li>
+                                <li><strong>政策支持：</strong>对接当地农业补贴政策，降低农户采购成本，提高技术普及率。</li>
+                                <li><strong>售后服务：</strong>建立区域技术服务中心，提供7×24小时技术支持和维护服务。</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-bottom: 24px;">
+                    <div class="scheme-card">
+                        <h4>三、预期效益</h4>
+                        <div class="scheme-content">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>效益类型</th>
+                                        <th>预期指标</th>
+                                        <th>计算依据</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>经济效益</td>
+                                        <td><span style="color: var(--success-color); font-weight: 600;">每亩增收20%-30%</span></td>
+                                        <td>基于示范基地数据测算</td>
+                                    </tr>
+                                    <tr>
+                                        <td>节能效益</td>
+                                        <td><span style="color: var(--success-color); font-weight: 600;">能耗降低25%</span></td>
+                                        <td>系统智能调控优化</td>
+                                    </tr>
+                                    <tr>
+                                        <td>社会效益</td>
+                                        <td><span style="color: var(--success-color); font-weight: 600;">带动就业500+人</span></td>
+                                        <td>产业链延伸</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="scheme-card">
+                        <h4>四、实施计划</h4>
+                        <div class="scheme-content">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>阶段</th>
+                                        <th>时间</th>
+                                        <th>主要任务</th>
+                                        <th>责任人</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>第一阶段</td>
+                                        <td>第1-3个月</td>
+                                        <td>示范基地建设，系统安装调试</td>
+                                        <td>张三</td>
+                                    </tr>
+                                    <tr>
+                                        <td>第二阶段</td>
+                                        <td>第4-6个月</td>
+                                        <td>技术培训，首批用户签约</td>
+                                        <td>王五</td>
+                                    </tr>
+                                    <tr>
+                                        <td>第三阶段</td>
+                                        <td>第7-12个月</td>
+                                        <td>规模化推广，区域服务中心建设</td>
+                                        <td>赵六</td>
+                                    </tr>
+                                    <tr>
+                                        <td>第四阶段</td>
+                                        <td>第13-36个月</td>
+                                        <td>持续优化，扩大覆盖范围</td>
+                                        <td>项目组</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-default" onclick="closeModal('matchModal')">关闭</button>
+                <button class="btn btn-primary" onclick="downloadScheme()">下载推广方案</button>
+                <button class="btn btn-success" onclick="confirmScheme()">确认推广方案</button>
+            </div>
+        </div>
+    </div>
+    <div class="message-container" id="messageContainer"></div>
+    <script>
+        function navigateTo(page) {
+            window.location.href = page;
+        }
+        function showMessage(content, type = 'info') {
+            const container = document.getElementById('messageContainer');
+            const message = document.createElement('div');
+            message.className = 'message-item ' + type;
+            message.textContent = content;
+            container.appendChild(message);
+            setTimeout(() => {
+                message.style.animation = 'fadeOut 0.3s ease';
+                setTimeout(() => message.remove(), 300);
+            }, 3000);
+        }
+        function handleSearch(event) {
+            if (event.key === 'Enter') {
+                const keyword = event.target.value.trim();
+                if (keyword) {
+                    showMessage('搜索：' + keyword);
+                }
+            }
+        }
+        function toggleSelect(id) {
+            document.getElementById(id).classList.toggle('show');
+        }
+        function selectOption(textId, selectId, value) {
+            document.getElementById(textId).textContent = value;
+            document.getElementById(selectId).classList.remove('show');
+            showMessage('筛选：' + value);
+        }
+        function resetFilters() {
+            document.getElementById('statusText').textContent = '全部状态';
+            document.getElementById('matchText').textContent = '全部匹配度';
+            showMessage('筛选条件已重置', 'success');
+        }
+        function prevPage() {
+            showMessage('已是第一页');
+        }
+        function nextPage() {
+            showMessage('跳转到下一页');
+        }
+        function goToPage(page) {
+            showMessage('跳转到第 ' + page + ' 页');
+        }
+        function startMatch() {
+            showMessage('正在进行智能需求匹配，请稍候...', 'info');
+            setTimeout(() => {
+                showMessage('匹配进度：50%', 'info');
+            }, 1500);
+            setTimeout(() => {
+                showMessage('智能匹配完成，已找到28条匹配需求', 'success');
+            }, 3000);
+        }
+        function startMatchFor(id) {
+            showMessage('正在为成果 ' + id + ' 进行需求匹配...', 'info');
+            setTimeout(() => {
+                showMessage('匹配完成，已找到3条高匹配度需求', 'success');
+            }, 2000);
+        }
+        function showMatchDetail(id) {
+            document.getElementById('matchModal').classList.add('show');
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('show');
+        }
+        function downloadScheme() {
+            showMessage('推广方案下载中...', 'info');
+            setTimeout(() => {
+                showMessage('推广方案下载成功', 'success');
+            }, 1500);
+        }
+        function confirmScheme() {
+            showMessage('推广方案已确认，进入执行阶段', 'success');
+            closeModal('matchModal');
+        }
+        function showKnowledgeDetail(name) {
+            showMessage('查看知识库详情：' + name, 'info');
+        }
+        document.addEventListener('click', function(event) {
+            if (!event.target.closest('.select-wrapper')) {
+                document.querySelectorAll('.select-options').forEach(el => el.classList.remove('show'));
+            }
+        });
+    </script>
+</body>
+</html>
