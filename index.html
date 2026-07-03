@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>科研智能服务后台系统 - 项目智能管理</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary-color: #165DFF;
+            --primary-hover: #4080FF;
+            --primary-light: rgba(22, 93, 255, 0.1);
+            --success-color: #00B42A;
+            --success-light: rgba(0, 180, 42, 0.1);
+            --warning-color: #FF7D00;
+            --warning-light: rgba(255, 125, 0, 0.1);
+            --error-color: #F53F3F;
+            --error-light: rgba(245, 63, 63, 0.1);
+            --info-color: #86909C;
+            --info-light: rgba(134, 144, 156, 0.1);
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --text-tertiary: #9ca3af;
+            --bg-page: #f5f7fa;
+            --bg-card: #ffffff;
+            --border-color: #e5e7eb;
+            --sidebar-bg: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+        }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: var(--bg-page); min-height: 100vh; }
+        .layout-container { display: flex; min-height: 100vh; }
+        .sidebar { width: 220px; background: var(--sidebar-bg); color: #fff; position: fixed; height: 100vh; overflow-y: auto; z-index: 100; }
+        .sidebar-header { padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-header h1 { font-size: 16px; font-weight: 600; color: #fff; }
+        .sidebar-menu { padding: 10px 0; }
+        .sidebar-menu-item { padding: 12px 20px; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: all 0.2s; }
+        .sidebar-menu-item:hover { background: rgba(255,255,255,0.08); }
+        .sidebar-menu-item.active { background: rgba(22, 93, 255, 0.2); color: #4080FF; }
+        .sidebar-menu-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+        .sidebar-menu-item span { font-size: 14px; }
+        .content-wrapper { flex: 1; margin-left: 220px; display: flex; flex-direction: column; }
+        .header { height: 64px; background: #fff; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        .header-left { display: flex; align-items: center; gap: 16px; }
+        .header-title { font-size: 18px; font-weight: 600; color: var(--text-primary); }
+        .header-right { display: flex; align-items: center; gap: 16px; }
+
+        .user-info { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 6px 12px; border-radius: 6px; transition: background 0.2s; }
+        .user-info:hover { background: var(--bg-page); }
+        .user-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; font-weight: 600; }
+        .content-area { flex: 1; padding: 24px; overflow-y: auto; background: var(--bg-page); }
+        .card { background: var(--bg-card); border-radius: 8px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); margin-bottom: 24px; }
+        .stat-card { background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-hover) 100%); border-radius: 12px; padding: 24px; color: #fff; }
+        .stat-value { font-size: 36px; font-weight: 700; margin-bottom: 8px; }
+        .stat-label { font-size: 14px; opacity: 0.9; }
+        .btn { padding: 8px 16px; border-radius: 6px; font-size: 14px; cursor: pointer; border: none; transition: all 0.2s; }
+        .btn-primary { background: var(--primary-color); color: #fff; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-default { background: #fff; color: var(--text-secondary); border: 1px solid var(--border-color); }
+        .btn-default:hover { background: var(--bg-page); }
+        .btn-success { background: var(--success-color); color: #fff; }
+        .btn-success:hover { background: #009a24; }
+        .btn-warning { background: var(--warning-color); color: #fff; }
+        .btn-warning:hover { background: #e67000; }
+        .btn-danger { background: var(--error-color); color: #fff; }
+        .btn-danger:hover { background: #d93025; }
+        .tag { display: inline-block; padding: 4px 12px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+        .tag-primary { background: var(--primary-light); color: var(--primary-color); }
+        .tag-success { background: var(--success-light); color: var(--success-color); }
+        .tag-warning { background: var(--warning-light); color: var(--warning-color); }
+        .tag-danger { background: var(--error-light); color: var(--error-color); }
+        .tag-info { background: var(--info-light); color: var(--info-color); }
+        .grid { display: grid; gap: 24px; }
+        .grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .grid-4 { grid-template-columns: repeat(4, 1fr); }
+        .flex { display: flex; }
+        .flex-center { align-items: center; justify-content: center; }
+        .flex-between { justify-content: space-between; }
+        .flex-wrap { flex-wrap: wrap; }
+        .gap-8 { gap: 8px; }
+        .gap-12 { gap: 12px; }
+        .gap-16 { gap: 16px; }
+        .text-success { color: var(--success-color); }
+        .text-warning { color: var(--warning-color); }
+        .text-danger { color: var(--error-color); }
+        .text-info { color: var(--info-color); }
+        .text-primary { color: var(--primary-color); }
+        .text-sm { font-size: 12px; }
+        .text-xs { font-size: 11px; }
+        .font-medium { font-weight: 500; }
+        .font-bold { font-weight: 700; }
+        .mb-4 { margin-bottom: 16px; }
+        .mb-8 { margin-bottom: 32px; }
+        .mt-4 { margin-top: 16px; }
+        .mt-8 { margin-top: 32px; }
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: none; justify-content: center; align-items: center; }
+        .modal-overlay.show { display: flex; }
+        .modal { background: #fff; border-radius: 8px; width: 520px; max-height: 80vh; overflow-y: auto; animation: modalIn 0.2s ease; }
+        @keyframes modalIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .modal-title { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+        .modal-close { cursor: pointer; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: background 0.2s; }
+        .modal-close:hover { background: var(--bg-page); }
+        .modal-body { padding: 20px; }
+        .modal-footer { padding: 16px 20px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 12px; }
+        .form-item { margin-bottom: 16px; }
+        .form-label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: var(--text-primary); }
+        .form-label.required::after { content: '*'; color: var(--error-color); margin-left: 4px; }
+        .form-input { width: 100%; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 14px; transition: all 0.2s; }
+        .form-input:focus { border-color: var(--primary-color); outline: none; box-shadow: 0 0 0 2px rgba(22, 93, 255, 0.1); }
+        .form-input.error { border-color: var(--error-color); }
+        .form-error { color: var(--error-color); font-size: 12px; margin-top: 4px; }
+        .select-wrapper { position: relative; }
+        .select-trigger { padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 6px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .select-options { position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid var(--border-color); border-radius: 6px; margin-top: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); display: none; z-index: 100; }
+        .select-options.show { display: block; }
+        .select-option { padding: 10px 12px; cursor: pointer; transition: background 0.2s; }
+        .select-option:hover { background: var(--bg-page); }
+        .table { width: 100%; border-collapse: collapse; }
+        .table th, .table td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border-color); font-size: 14px; }
+        .table th { background: #fafafa; font-weight: 600; color: var(--text-secondary); white-space: nowrap; }
+        .table tbody tr:hover { background: #fafafa; }
+        .pagination { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 20px; }
+        .pagination button { padding: 6px 12px; border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer; background: #fff; font-size: 14px; }
+        .pagination button:hover:not(:disabled) { background: var(--bg-page); }
+        .pagination button.active { background: var(--primary-color); color: #fff; border-color: var(--primary-color); }
+        .pagination button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .pagination span { font-size: 14px; color: var(--text-secondary); }
+        .progress-bar { height: 8px; background: #f0f0f0; border-radius: 4px; overflow: hidden; }
+        .progress-fill { height: 100%; border-radius: 4px; transition: width 0.3s; }
+        .progress-fill.primary { background: var(--primary-color); }
+        .progress-fill.success { background: var(--success-color); }
+        .progress-fill.warning { background: var(--warning-color); }
+        .progress-fill.danger { background: var(--error-color); }
+        .upload-area { border: 2px dashed var(--border-color); border-radius: 8px; padding: 40px; text-align: center; cursor: pointer; transition: all 0.2s; }
+        .upload-area:hover { border-color: var(--primary-color); background: var(--primary-light); }
+        @media (max-width: 768px) {
+            .sidebar { width: 60px; }
+            .content-wrapper { margin-left: 60px; }
+            .sidebar-menu-item span { display: none; }
+            .sidebar-header h1 { display: none; }
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+        }
+        .message-container { position: fixed; top: 80px; right: 20px; z-index: 2000; display: flex; flex-direction: column; gap: 8px; }
+        .message-item { padding: 12px 16px; border-radius: 6px; font-size: 14px; min-width: 280px; animation: slideIn 0.3s ease; }
+        .message-item.info { background: var(--primary-light); color: var(--primary-color); border: 1px solid rgba(22, 93, 255, 0.2); }
+        .message-item.success { background: var(--success-light); color: var(--success-color); border: 1px solid rgba(0, 180, 42, 0.2); }
+        .message-item.warning { background: var(--warning-light); color: var(--warning-color); border: 1px solid rgba(255, 125, 0, 0.2); }
+        .message-item.error { background: var(--error-light); color: var(--error-color); border: 1px solid rgba(245, 63, 63, 0.2); }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(100%); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+    </style>
+</head>
+<body>
+    <div class="layout-container">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h1>科研智能服务</h1>
+            </div>
+            <div class="sidebar-menu">
+                <div class="sidebar-menu-item" onclick="navigateTo('dashboard.html')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    <span>首页工作台</span>
+                </div>
+                <div class="sidebar-menu-item" onclick="navigateTo('task-book.html')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    <span>项目任务书</span>
+                </div>
+                <div class="sidebar-menu-item" onclick="navigateTo('opening-review.html')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M15 3h6v6"></path>
+                        <path d="M9 21H3v-6"></path>
+                        <path d="M21 3l-7 7"></path>
+                        <path d="M3 21l7-7"></path>
+                    </svg>
+                    <span>开题报告评审</span>
+                </div>
+                <div class="sidebar-menu-item" onclick="navigateTo('risk-analysis.html')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        <circle cx="12" cy="11" r="3"></circle>
+                    </svg>
+                    <span>项目风险分析</span>
+                </div>
+                <div class="sidebar-menu-item" onclick="navigateTo('fund-management.html')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                    <span>项目经费管理</span>
+                </div>
+                <div class="sidebar-menu-item" onclick="navigateTo('acceptance-review.html')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    <span>项目验收管理</span>
+                </div>
+            </div>
+        </div>
+        <div class="content-wrapper">
+            <div class="header">
+                <div class="header-left">
+                    <h2 class="header-title">科研智能服务后台系统</h2>
+                </div>
+                <div class="header-right">
+<div class="user-info">
+                        <div class="user-avatar">管</div>
+                        <span style="font-size: 14px; color: var(--text-secondary);">管理员</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            <div class="content-area">
+                <div class="card" style="text-align: center; padding: 60px 20px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="80" height="80" style="color: var(--primary-color); margin-bottom: 20px;">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    <h3 style="font-size: 24px; font-weight: 600; color: var(--text-primary); margin-bottom: 12px;">科研智能服务后台系统</h3>
+                    <p style="font-size: 16px; color: var(--text-secondary); margin-bottom: 32px;">农业设施科研领域项目智能管理平台</p>
+                    <div style="display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;">
+                        <button class="btn btn-primary" onclick="navigateTo('dashboard.html')">进入首页工作台</button>
+                        <button class="btn btn-default" onclick="navigateTo('task-book.html')">项目任务书管理</button>
+                        <button class="btn btn-default" onclick="navigateTo('opening-review.html')">开题报告评审</button>
+                        <button class="btn btn-default" onclick="navigateTo('risk-analysis.html')">风险分析</button>
+                        <button class="btn btn-default" onclick="navigateTo('fund-management.html')">经费管理</button>
+                        <button class="btn btn-default" onclick="navigateTo('acceptance-review.html')">验收管理</button>
+                    </div>
+                    <div style="margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border-color);">
+                        <p style="font-size: 14px; color: var(--text-tertiary);">系统功能概览</p>
+                        <div style="display: flex; justify-content: center; gap: 48px; margin-top: 24px; flex-wrap: wrap;">
+                            <div style="text-align: center;">
+                                <div style="font-size: 28px; font-weight: 700; color: var(--primary-color);">5</div>
+                                <div style="font-size: 14px; color: var(--text-secondary); margin-top: 4px;">核心功能模块</div>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="font-size: 28px; font-weight: 700; color: var(--success-color);">45</div>
+                                <div style="font-size: 14px; color: var(--text-secondary); margin-top: 4px;">在研项目</div>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="font-size: 28px; font-weight: 700; color: var(--warning-color);">8</div>
+                                <div style="font-size: 14px; color: var(--text-secondary); margin-top: 4px;">待办任务</div>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="font-size: 28px; font-weight: 700; color: var(--error-color);">3</div>
+                                <div style="font-size: 14px; color: var(--text-secondary); margin-top: 4px;">高风险项目</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="message-container" id="messageContainer"></div>
+    <script>
+        function navigateTo(page) {
+            window.location.href = page;
+        }
+        function showMessage(content, type = 'info') {
+            const container = document.getElementById('messageContainer');
+            const message = document.createElement('div');
+            message.className = 'message-item ' + type;
+            message.textContent = content;
+            container.appendChild(message);
+            setTimeout(() => {
+                message.style.animation = 'fadeOut 0.3s ease';
+                setTimeout(() => message.remove(), 300);
+            }, 3000);
+        }
+
+    </script>
+</body>
+</html>

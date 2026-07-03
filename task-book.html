@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>项目任务书管理 - 科研智能服务后台系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary-color: #165DFF;
+            --primary-hover: #4080FF;
+            --primary-light: rgba(22, 93, 255, 0.1);
+            --success-color: #00B42A;
+            --success-light: rgba(0, 180, 42, 0.1);
+            --warning-color: #FF7D00;
+            --warning-light: rgba(255, 125, 0, 0.1);
+            --error-color: #F53F3F;
+            --error-light: rgba(245, 63, 63, 0.1);
+            --info-color: #86909C;
+            --info-light: rgba(134, 144, 156, 0.1);
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --text-tertiary: #9ca3af;
+            --bg-page: #f5f7fa;
+            --bg-card: #ffffff;
+            --border-color: #e5e7eb;
+            --sidebar-bg: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+        }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: var(--bg-page); min-height: 100vh; }
+        .layout-container { display: flex; min-height: 100vh; }
+        .sidebar { width: 220px; background: var(--sidebar-bg); color: #fff; position: fixed; height: 100vh; overflow-y: auto; z-index: 100; }
+        .sidebar-header { padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-header h1 { font-size: 16px; font-weight: 600; color: #fff; }
+        .sidebar-menu { padding: 10px 0; }
+        .sidebar-menu-item { padding: 12px 20px; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: all 0.2s; }
+        .sidebar-menu-item:hover { background: rgba(255,255,255,0.08); }
+        .sidebar-menu-item.active { background: rgba(22, 93, 255, 0.2); color: #4080FF; }
+        .sidebar-menu-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+        .sidebar-menu-item span { font-size: 14px; }
+        .content-wrapper { flex: 1; margin-left: 220px; display: flex; flex-direction: column; }
+        .header { height: 64px; background: #fff; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        .header-left { display: flex; align-items: center; gap: 16px; }
+        .header-title { font-size: 18px; font-weight: 600; color: var(--text-primary); }
+        .header-right { display: flex; align-items: center; gap: 16px; }
+        .search-box { width: 280px; position: relative; }
+        .search-box input { width: 100%; padding: 8px 12px 8px 32px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 14px; transition: all 0.2s; }
+        .search-box input:focus { border-color: var(--primary-color); outline: none; box-shadow: 0 0 0 2px rgba(22, 93, 255, 0.1); }
+        .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-tertiary); width: 14px; height: 14px; }
+        .user-info { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 6px 12px; border-radius: 6px; transition: background 0.2s; }
+        .user-info:hover { background: var(--bg-page); }
+        .user-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; font-weight: 600; }
+        .content-area { flex: 1; padding: 24px; overflow-y: auto; background: var(--bg-page); }
+        .card { background: var(--bg-card); border-radius: 8px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); margin-bottom: 24px; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+        .card-title { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+        .btn { padding: 8px 16px; border-radius: 6px; font-size: 14px; cursor: pointer; border: none; transition: all 0.2s; }
+        .btn-primary { background: var(--primary-color); color: #fff; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-default { background: #fff; color: var(--text-secondary); border: 1px solid var(--border-color); }
+        .btn-default:hover { background: var(--bg-page); }
+        .btn-success { background: var(--success-color); color: #fff; }
+        .btn-success:hover { background: #009a24; }
+        .btn-warning { background: var(--warning-color); color: #fff; }
+        .btn-warning:hover { background: #e67000; }
+        .btn-danger { background: var(--error-color); color: #fff; }
+        .btn-danger:hover { background: #d93025; }
+        .tag { display: inline-block; padding: 4px 12px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+        .tag-primary { background: var(--primary-light); color: var(--primary-color); }
+        .tag-success { background: var(--success-light); color: var(--success-color); }
+        .tag-warning { background: var(--warning-light); color: var(--warning-color); }
+        .tag-danger { background: var(--error-light); color: var(--error-color); }
+        .tag-info { background: var(--info-light); color: var(--info-color); }
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: none; justify-content: center; align-items: center; }
+        .modal-overlay.show { display: flex; }
+        .modal { background: #fff; border-radius: 8px; width: 700px; max-height: 85vh; overflow-y: auto; animation: modalIn 0.2s ease; }
+        @keyframes modalIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: #fff; z-index: 10; }
+        .modal-title { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+        .modal-close { cursor: pointer; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: background 0.2s; }
+        .modal-close:hover { background: var(--bg-page); }
+        .modal-body { padding: 20px; }
+        .modal-footer { padding: 16px 20px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 12px; position: sticky; bottom: 0; background: #fff; }
+        .form-item { margin-bottom: 16px; }
+        .form-label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: var(--text-primary); }
+        .form-label.required::after { content: '*'; color: var(--error-color); margin-left: 4px; }
+        .form-input { width: 100%; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 14px; transition: all 0.2s; }
+        .form-input:focus { border-color: var(--primary-color); outline: none; box-shadow: 0 0 0 2px rgba(22, 93, 255, 0.1); }
+        .form-input.error { border-color: var(--error-color); }
+        .form-error { color: var(--error-color); font-size: 12px; margin-top: 4px; }
+        .form-textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 14px; min-height: 100px; resize: vertical; transition: all 0.2s; }
+        .form-textarea:focus { border-color: var(--primary-color); outline: none; box-shadow: 0 0 0 2px rgba(22, 93, 255, 0.1); }
+        .select-wrapper { position: relative; }
+        .select-trigger { padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 6px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .select-options { position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid var(--border-color); border-radius: 6px; margin-top: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); display: none; z-index: 100; }
+        .select-options.show { display: block; }
+        .select-option { padding: 10px 12px; cursor: pointer; transition: background 0.2s; }
+        .select-option:hover { background: var(--bg-page); }
+        .table { width: 100%; border-collapse: collapse; }
+        .table th, .table td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border-color); font-size: 14px; }
+        .table th { background: #fafafa; font-weight: 600; color: var(--text-secondary); white-space: nowrap; }
+        .table tbody tr:hover { background: #fafafa; }
+        .pagination { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 20px; }
+        .pagination button { padding: 6px 12px; border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer; background: #fff; font-size: 14px; }
+        .pagination button:hover:not(:disabled) { background: var(--bg-page); }
+        .pagination button.active { background: var(--primary-color); color: #fff; border-color: var(--primary-color); }
+        .pagination button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .pagination span { font-size: 14px; color: var(--text-secondary); }
+        .filter-bar { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
+        .progress-bar { height: 8px; background: #f0f0f0; border-radius: 4px; overflow: hidden; }
+        .progress-fill { height: 100%; border-radius: 4px; transition: width 0.3s; }
+        .progress-fill.primary { background: var(--primary-color); }
+        .upload-area { border: 2px dashed var(--border-color); border-radius: 8px; padding: 40px; text-align: center; cursor: pointer; transition: all 0.2s; }
+        .upload-area:hover { border-color: var(--primary-color); background: var(--primary-light); }
+        .document-preview { background: #fafafa; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+        .document-title { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px; }
+        .document-content { font-size: 13px; color: var(--text-secondary); line-height: 1.8; white-space: pre-wrap; }
+        .diff-section { background: #f9f9f9; border-radius: 6px; padding: 12px; margin-bottom: 12px; }
+        .diff-title { font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px; }
+        .diff-item { display: flex; gap: 12px; font-size: 12px; margin-bottom: 6px; }
+        .diff-label { width: 60px; color: var(--text-tertiary); }
+        .diff-value { flex: 1; }
+        .diff-match { color: var(--success-color); }
+        .diff-mismatch { color: var(--warning-color); }
+        .message-container { position: fixed; top: 80px; right: 20px; z-index: 2000; display: flex; flex-direction: column; gap: 8px; }
+        .message-item { padding: 12px 16px; border-radius: 6px; font-size: 14px; min-width: 280px; animation: slideIn 0.3s ease; }
+        .message-item.info { background: var(--primary-light); color: var(--primary-color); border: 1px solid rgba(22, 93, 255, 0.2); }
+        .message-item.success { background: var(--success-light); color: var(--success-color); border: 1px solid rgba(0, 180, 42, 0.2); }
+        .message-item.warning { background: var(--warning-light); color: var(--warning-color); border: 1px solid rgba(255, 125, 0, 0.2); }
+        .message-item.error { background: var(--error-light); color: var(--error-color); border: 1px solid rgba(245, 63, 63, 0.2); }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(100%); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+        @media (max-width: 768px) {
+            .sidebar { width: 60px; }
+            .content-wrapper { margin-left: 60px; }
+            .sidebar-menu-item span { display: none; }
+            .sidebar-header h1 { display: none; }
+            .search-box { width: 200px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout-container">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h1>科研智能服务</h1>
+            </div>
+            <div class="sidebar-menu">
+                <div class="sidebar-menu-item" onclick="navigateTo('dashboard.html')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    <span>首页工作台</span>
+                </div>
+                <div class="sidebar-menu-item active" onclick="navigateTo('task-book.html')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    <span>项目任务书</span>
+                </div>
+                <div class="sidebar-menu-item" onclick="navigateTo('opening-review.html')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M15 3h6v6"></path>
+                        <path d="M9 21H3v-6"></path>
+                        <path d="M21 3l-7 7"></path>
+                        <path d="M3 21l7-7"></path>
+                    </svg>
+                    <span>开题报告评审</span>
+                </div>
+                <div class="sidebar-menu-item" onclick="navigateTo('risk-analysis.html')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        <circle cx="12" cy="11" r="3"></circle>
+                    </svg>
+                    <span>项目风险分析</span>
+                </div>
+                <div class="sidebar-menu-item" onclick="navigateTo('fund-management.html')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                    <span>项目经费管理</span>
+                </div>
+                <div class="sidebar-menu-item" onclick="navigateTo('acceptance-review.html')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    <span>项目验收管理</span>
+                </div>
+            </div>
+        </div>
+        <div class="content-wrapper">
+            <div class="header">
+                <div class="header-left">
+                    <h2 class="header-title">项目任务书管理</h2>
+                </div>
+                <div class="header-right">
+                    <div class="search-box">
+                        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" placeholder="搜索项目名称、编号..." onkeypress="handleSearch(event)">
+                    </div>
+                    <div class="user-info">
+                        <div class="user-avatar">管</div>
+                        <span style="font-size: 14px; color: var(--text-secondary);">管理员</span>
+                    </div>
+                </div>
+            </div>
+            <div class="content-area">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">智能生成任务书</span>
+                    </div>
+                    <div class="upload-area" id="uploadArea" onclick="document.getElementById('uploadFile').click()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="48" height="48" style="color: var(--primary-color); margin-bottom: 16px;">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 8px;">点击上传项目立项申报书</p>
+                        <p style="font-size: 12px; color: var(--text-tertiary);">支持 PDF、Word 格式文件</p>
+                        <input type="file" id="uploadFile" style="display: none;" accept=".pdf,.doc,.docx" onchange="handleUpload()">
+                    </div>
+                    <div id="uploadProgress" style="display: none; margin-top: 20px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <span style="font-size: 13px; color: var(--text-secondary);">正在生成任务书...</span>
+                            <span style="font-size: 13px; color: var(--primary-color);" id="progressText">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill primary" id="progressBar" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">任务书列表</span>
+                        <div class="filter-bar">
+                            <div class="select-wrapper" style="width: 150px;">
+                                <div class="select-trigger" onclick="toggleStatusFilter()">
+                                    <span id="statusFilterText">全部状态</span>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                    </svg>
+                                </div>
+                                <div class="select-options" id="statusFilterOptions">
+                                    <div class="select-option" onclick="selectStatusFilter('全部状态')">全部状态</div>
+                                    <div class="select-option" onclick="selectStatusFilter('待确认')">待确认</div>
+                                    <div class="select-option" onclick="selectStatusFilter('已确认')">已确认</div>
+                                    <div class="select-option" onclick="selectStatusFilter('已修改')">已修改</div>
+                                </div>
+                            </div>
+                            <div class="select-wrapper" style="width: 150px;">
+                                <div class="select-trigger" onclick="toggleTypeFilter()">
+                                    <span id="typeFilterText">全部类型</span>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                    </svg>
+                                </div>
+                                <div class="select-options" id="typeFilterOptions">
+                                    <div class="select-option" onclick="selectTypeFilter('全部类型')">全部类型</div>
+                                    <div class="select-option" onclick="selectTypeFilter('重点项目')">重点项目</div>
+                                    <div class="select-option" onclick="selectTypeFilter('一般项目')">一般项目</div>
+                                    <div class="select-option" onclick="selectTypeFilter('青年项目')">青年项目</div>
+                                </div>
+                            </div>
+                            <input type="date" class="form-input" style="width: 150px;" placeholder="生成日期">
+                        </div>
+                    </div>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>项目编号</th>
+                                <th>项目名称</th>
+                                <th>项目类型</th>
+                                <th>负责人</th>
+                                <th>研究单位</th>
+                                <th>生成日期</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>KY2024-001</td>
+                                <td><span style="color: var(--primary-color); cursor: pointer;" onclick="showTaskBookPreview('KY2024-001')">日光温室智能环境调控系统研发</span></td>
+                                <td><span class="tag tag-primary">重点项目</span></td>
+                                <td>张三</td>
+                                <td>中国农业科学院蔬菜花卉研究所</td>
+                                <td>2024-01-15</td>
+                                <td><span class="tag tag-warning">待确认</span></td>
+                                <td>
+                                    <button class="btn btn-success" onclick="confirmTaskBook('KY2024-001')">确认</button>
+                                    <button class="btn btn-default" onclick="editTaskBook('KY2024-001')">修改</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>KY2024-002</td>
+                                <td><span style="color: var(--primary-color); cursor: pointer;" onclick="showTaskBookPreview('KY2024-002')">设施农业大数据平台建设</span></td>
+                                <td><span class="tag tag-primary">重点项目</span></td>
+                                <td>李四</td>
+                                <td>北京农业信息技术研究中心</td>
+                                <td>2024-01-18</td>
+                                <td><span class="tag tag-success">已确认</span></td>
+                                <td>
+                                    <button class="btn btn-default" onclick="showTaskBookPreview('KY2024-002')">查看</button>
+                                    <button class="btn btn-default" onclick="downloadTaskBook('KY2024-002')">下载</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>KY2024-003</td>
+                                <td><span style="color: var(--primary-color); cursor: pointer;" onclick="showTaskBookPreview('KY2024-003')">基于物联网的精准灌溉技术研究</span></td>
+                                <td><span class="tag tag-info">一般项目</span></td>
+                                <td>王五</td>
+                                <td>西北农林科技大学水利与建筑工程学院</td>
+                                <td>2024-01-20</td>
+                                <td><span class="tag tag-warning">待确认</span></td>
+                                <td>
+                                    <button class="btn btn-success" onclick="confirmTaskBook('KY2024-003')">确认</button>
+                                    <button class="btn btn-default" onclick="editTaskBook('KY2024-003')">修改</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>KY2024-004</td>
+                                <td><span style="color: var(--primary-color); cursor: pointer;" onclick="showTaskBookPreview('KY2024-004')">智能温室能耗优化策略研究</span></td>
+                                <td><span class="tag tag-info">一般项目</span></td>
+                                <td>赵六</td>
+                                <td>山东农业大学园艺科学与工程学院</td>
+                                <td>2024-01-22</td>
+                                <td><span class="tag tag-info">已修改</span></td>
+                                <td>
+                                    <button class="btn btn-success" onclick="confirmTaskBook('KY2024-004')">确认</button>
+                                    <button class="btn btn-default" onclick="editTaskBook('KY2024-004')">修改</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>KY2024-005</td>
+                                <td><span style="color: var(--primary-color); cursor: pointer;" onclick="showTaskBookPreview('KY2024-005')">新型保温材料在日光温室的应用研究</span></td>
+                                <td><span class="tag tag-warning">青年项目</span></td>
+                                <td>孙七</td>
+                                <td>河北农业大学城乡建设学院</td>
+                                <td>2024-01-25</td>
+                                <td><span class="tag tag-success">已确认</span></td>
+                                <td>
+                                    <button class="btn btn-default" onclick="showTaskBookPreview('KY2024-005')">查看</button>
+                                    <button class="btn btn-default" onclick="downloadTaskBook('KY2024-005')">下载</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>KY2024-006</td>
+                                <td><span style="color: var(--primary-color); cursor: pointer;" onclick="showTaskBookPreview('KY2024-006')">设施蔬菜病虫害绿色防控技术集成</span></td>
+                                <td><span class="tag tag-primary">重点项目</span></td>
+                                <td>周八</td>
+                                <td>南京农业大学植物保护学院</td>
+                                <td>2024-01-28</td>
+                                <td><span class="tag tag-warning">待确认</span></td>
+                                <td>
+                                    <button class="btn btn-success" onclick="confirmTaskBook('KY2024-006')">确认</button>
+                                    <button class="btn btn-default" onclick="editTaskBook('KY2024-006')">修改</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="pagination">
+                        <button onclick="prevPage()" disabled>上一页</button>
+                        <button class="active" onclick="goToPage(1)">1</button>
+                        <button onclick="goToPage(2)">2</button>
+                        <button onclick="goToPage(3)">3</button>
+                        <button onclick="nextPage()">下一页</button>
+                        <span>共 18 条记录</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="previewModal">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title">任务书预览</span>
+                <div class="modal-close" onclick="closeModal('previewModal')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div style="margin-bottom: 20px;">
+                    <span class="tag tag-primary">项目编号：KY2024-001</span>
+                    <span class="tag tag-warning">待确认</span>
+                </div>
+                <div class="document-preview">
+                    <div class="document-title">日光温室智能环境调控系统研发</div>
+                    <div class="document-content">
+一、项目基本信息
+项目名称：日光温室智能环境调控系统研发
+项目类型：重点项目
+项目编号：KY2024-001
+负责人：张三
+研究单位：中国农业科学院蔬菜花卉研究所
+立项时间：2024年1月
+执行期限：2024年1月-2026年12月
+预算金额：150万元
+
+二、研究目标
+1. 研发基于物联网的温室环境智能感知系统
+2. 构建温室环境智能调控决策模型
+3. 开发温室环境智能调控执行系统
+4. 建立温室环境智能调控示范基地
+
+三、研究内容
+1. 温室环境参数采集技术研究
+   - 温湿度传感器选型与布置优化
+   - CO2浓度监测技术研究
+   - 光照强度监测技术研究
+
+2. 环境调控决策算法研究
+   - 基于机器学习的环境预测模型
+   - 多目标优化调控策略
+   - 自适应控制算法研究
+
+3. 智能调控执行系统开发
+   - 通风系统智能控制
+   - 灌溉系统智能控制
+   - 加热系统智能控制
+
+四、考核指标
+1. 环境参数采集精度：温度±0.5°C，湿度±5%RH
+2. 智能调控响应时间：≤30秒
+3. 节能效果：相比传统调控方式节能20%以上
+4. 示范基地规模：建立10亩智能温室示范基地
+
+五、进度安排
+2024年：完成传感器系统研发与测试
+2025年：完成决策模型与执行系统开发
+2026年：完成示范基地建设与验收
+                    </div>
+                </div>
+                <div style="margin-top: 20px;">
+                    <div style="font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 12px;">申报书与任务书差异比对</div>
+                    <div class="diff-section">
+                        <div class="diff-title">研究目标比对</div>
+                        <div class="diff-item"><span class="diff-label">申报书：</span><span class="diff-value">研发智能环境调控系统</span></div>
+                        <div class="diff-item"><span class="diff-label">任务书：</span><span class="diff-value">研发基于物联网的温室环境智能感知系统、构建温室环境智能调控决策模型等</span></div>
+                        <div class="diff-item"><span class="diff-label">结果：</span><span class="diff-value diff-match">✓ 内容一致，已细化</span></div>
+                    </div>
+                    <div class="diff-section">
+                        <div class="diff-title">考核指标比对</div>
+                        <div class="diff-item"><span class="diff-label">申报书：</span><span class="diff-value">节能15%以上</span></div>
+                        <div class="diff-item"><span class="diff-label">任务书：</span><span class="diff-value">节能20%以上</span></div>
+                        <div class="diff-item"><span class="diff-label">结果：</span><span class="diff-value diff-mismatch">⚠ 指标提高，需确认</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-default" onclick="downloadTaskBook('KY2024-001')">下载任务书</button>
+                <button class="btn btn-default" onclick="editTaskBook('KY2024-001')">修改任务书</button>
+                <button class="btn btn-success" onclick="confirmTaskBook('KY2024-001')">确认任务书</button>
+            </div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="editModal">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title">编辑任务书</span>
+                <div class="modal-close" onclick="closeModal('editModal')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="form-item">
+                    <label class="form-label required">项目名称</label>
+                    <input type="text" class="form-input" value="日光温室智能环境调控系统研发">
+                </div>
+                <div class="form-item">
+                    <label class="form-label required">研究目标</label>
+                    <textarea class="form-textarea">1. 研发基于物联网的温室环境智能感知系统
+2. 构建温室环境智能调控决策模型
+3. 开发温室环境智能调控执行系统
+4. 建立温室环境智能调控示范基地</textarea>
+                </div>
+                <div class="form-item">
+                    <label class="form-label required">研究内容</label>
+                    <textarea class="form-textarea">1. 温室环境参数采集技术研究
+   - 温湿度传感器选型与布置优化
+   - CO2浓度监测技术研究
+   - 光照强度监测技术研究
+
+2. 环境调控决策算法研究
+   - 基于机器学习的环境预测模型
+   - 多目标优化调控策略
+   - 自适应控制算法研究
+
+3. 智能调控执行系统开发
+   - 通风系统智能控制
+   - 灌溉系统智能控制
+   - 加热系统智能控制</textarea>
+                </div>
+                <div class="form-item">
+                    <label class="form-label required">考核指标</label>
+                    <textarea class="form-textarea">1. 环境参数采集精度：温度±0.5°C，湿度±5%RH
+2. 智能调控响应时间：≤30秒
+3. 节能效果：相比传统调控方式节能20%以上
+4. 示范基地规模：建立10亩智能温室示范基地</textarea>
+                </div>
+                <div class="form-item">
+                    <label class="form-label">备注</label>
+                    <input type="text" class="form-input" placeholder="请输入备注信息">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-default" onclick="closeModal('editModal')">取消</button>
+                <button class="btn btn-primary" onclick="saveTaskBook()">保存修改</button>
+            </div>
+        </div>
+    </div>
+    <div class="message-container" id="messageContainer"></div>
+    <script>
+        function navigateTo(page) {
+            window.location.href = page;
+        }
+        function showMessage(content, type = 'info') {
+            const container = document.getElementById('messageContainer');
+            const message = document.createElement('div');
+            message.className = 'message-item ' + type;
+            message.textContent = content;
+            container.appendChild(message);
+            setTimeout(() => {
+                message.style.animation = 'fadeOut 0.3s ease';
+                setTimeout(() => message.remove(), 300);
+            }, 3000);
+        }
+        function handleSearch(event) {
+            if (event.key === 'Enter') {
+                const keyword = event.target.value.trim();
+                if (keyword) {
+                    showMessage('搜索：' + keyword);
+                }
+            }
+        }
+        function handleUpload() {
+            const file = document.getElementById('uploadFile').files[0];
+            if (file) {
+                showMessage('开始上传：' + file.name);
+                document.getElementById('uploadArea').style.display = 'none';
+                document.getElementById('uploadProgress').style.display = 'block';
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += Math.random() * 20;
+                    if (progress >= 100) {
+                        progress = 100;
+                        clearInterval(interval);
+                        setTimeout(() => {
+                            showMessage('任务书生成成功', 'success');
+                            document.getElementById('uploadProgress').style.display = 'none';
+                            document.getElementById('uploadArea').style.display = 'block';
+                            showTaskBookPreview('new');
+                        }, 500);
+                    }
+                    document.getElementById('progressBar').style.width = progress + '%';
+                    document.getElementById('progressText').textContent = Math.round(progress) + '%';
+                }, 300);
+            }
+        }
+        function showTaskBookPreview(id) {
+            document.getElementById('previewModal').classList.add('show');
+        }
+        function editTaskBook(id) {
+            closeModal('previewModal');
+            document.getElementById('editModal').classList.add('show');
+        }
+        function confirmTaskBook(id) {
+            showMessage('任务书确认成功：' + id, 'success');
+            closeModal('previewModal');
+        }
+        function downloadTaskBook(id) {
+            showMessage('正在下载任务书：' + id);
+        }
+        function saveTaskBook() {
+            showMessage('任务书修改保存成功', 'success');
+            closeModal('editModal');
+        }
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+        function toggleStatusFilter() {
+            document.getElementById('statusFilterOptions').classList.toggle('show');
+        }
+        function selectStatusFilter(value) {
+            document.getElementById('statusFilterText').textContent = value;
+            document.getElementById('statusFilterOptions').classList.remove('show');
+            showMessage('筛选：' + value);
+        }
+        function toggleTypeFilter() {
+            document.getElementById('typeFilterOptions').classList.toggle('show');
+        }
+        function selectTypeFilter(value) {
+            document.getElementById('typeFilterText').textContent = value;
+            document.getElementById('typeFilterOptions').classList.remove('show');
+            showMessage('筛选：' + value);
+        }
+        function prevPage() {
+            showMessage('已是第一页');
+        }
+        function nextPage() {
+            showMessage('跳转到下一页');
+        }
+        function goToPage(page) {
+            showMessage('跳转到第 ' + page + ' 页');
+        }
+        document.addEventListener('click', function(event) {
+            if (!event.target.closest('.select-wrapper')) {
+                document.querySelectorAll('.select-options').forEach(el => el.classList.remove('show'));
+            }
+        });
+    </script>
+</body>
+</html>
